@@ -30,6 +30,59 @@ docker run -p 8000:8000 --env-file .env -v readly-data:/data readly
 
 Тести: `pip install -r requirements-dev.txt && pytest`.
 
+### Запуск на Windows
+
+Потрібні Python 3.11+, git і ffmpeg. ffmpeg можна поставити так: `winget install --id Gyan.FFmpeg -e`
+(після цього відкрийте нове вікно PowerShell, щоб він знайшовся).
+
+Шлях до папки проєкту має складатися лише з латинських літер, наприклад `D:\Readly`. Бібліотека torch, на якій
+працює відкрита система озвучки, не відкриває файли зі шляхів із кирилицею.
+
+Перший раз, у PowerShell:
+
+```powershell
+git clone https://github.com/ingenerVK/Readly.git D:\Readly
+cd D:\Readly
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Кожен запуск, у PowerShell із папки проєкту:
+
+```powershell
+cd D:\Readly
+$env:READLY_DEMO = "1"   # або ключі платних систем, або відкрита система (див. нижче)
+.\.venv\Scripts\python.exe -m uvicorn readly.main:app --port 8000
+```
+
+Відкрийте http://localhost:8000. Зупинити програму: Ctrl+C у вікні PowerShell. Змінні середовища з `.env.example`
+задаються так само: `$env:НАЗВА = "значення"` перед запуском.
+
+### Без інтернету і без платних систем
+
+Відкрита система ukrainian-tts працює на вашому компʼютері. Встановлення (один раз, у папці проєкту):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ukrainian-tts six
+```
+
+Пакет `six` потрібен ukrainian-tts, але сам він його не встановлює.
+
+Запуск:
+
+```powershell
+cd D:\Readly
+$env:READLY_LOCAL_UKRAINIAN_TTS = "1"
+$env:READLY_PRIVATE_ONLY = "1"   # показувати лише відкриті системи
+.\.venv\Scripts\python.exe -m uvicorn readly.main:app --port 8000
+```
+
+Перший запуск озвучки потребує інтернету: програма завантажує модель голосу (близько 450 МБ, файли `model.pth`,
+`config.yaml`, `spk_xvector.ark`, `feats_stats.npz` у папку запуску) і мовні словники stanza та nltk у папку
+користувача. Тому запускайте програму саме з папки проєкту. Далі озвучка працює без мережі. Перша озвучка після
+кожного запуску програми довша (у перевірці близько пів хвилини на коротке речення), поки завантажується модель. Повзунки мʼякості й артистичності ця
+система не підтримує.
+
 ## Що є в першій версії
 
 | Вимога | Як зроблено |
@@ -57,7 +110,7 @@ docker run -p 8000:8000 --env-file .env -v readly-data:/data readly
 | OpenAI gpt-4o-mini-tts | `OPENAI_API_KEY` |
 | Google Chirp 3 HD | `GOOGLE_TTS_API_KEY` |
 | Microsoft Azure | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` |
-| ukrainian-tts (відкрита, MIT) | `READLY_LOCAL_UKRAINIAN_TTS=1` і `pip install ukrainian-tts` |
+| ukrainian-tts (відкрита, MIT) | `READLY_LOCAL_UKRAINIAN_TTS=1` і `pip install ukrainian-tts six` |
 
 Нову систему додають одним файлом у `readly/engines/` за зразком наявних.
 
