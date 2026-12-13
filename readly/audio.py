@@ -102,6 +102,16 @@ def concat(parts: list[np.ndarray], gap_seconds: float = 0.25) -> np.ndarray:
     return np.concatenate(out) if out else np.zeros(0, dtype=np.float32)
 
 
+def _loudnorm_report(stderr: bytes) -> dict:
+    """Звіт loudnorm із виводу ffmpeg. Нові версії ffmpeg пишуть після JSON ще рядки, тож беремо лише блок {…}."""
+    text = stderr.decode(errors="ignore")
+    start = text.rfind("{")
+    end = text.find("}", start)
+    if start < 0 or end < 0:
+        raise ValueError("ffmpeg не повернув звіт loudnorm")
+    return json.loads(text[start:end + 1])
+
+
 def measure_lufs(samples: np.ndarray) -> float:
     """Вимір інтегральної гучності (для перевірки Р-1)."""
     proc = subprocess.run(
@@ -109,12 +119,8 @@ def measure_lufs(samples: np.ndarray) -> float:
          "-af", f"loudnorm=I={TARGET_LUFS}:print_format=json", "-f", "null", "-"],
         input=samples.astype(np.float32).tobytes(), capture_output=True, check=False,
     )
-    text = proc.stderr.decode(errors="ignore")
-    start = text.rfind("{")
-    if start < 0:
-        return float("nan")
     try:
-        return float(json.loads(text[start:])["input_i"])
+        return float(_loudnorm_report(proc.stderr)["input_i"])
     except (ValueError, KeyError):
         return float("nan")
 
@@ -128,9 +134,8 @@ def normalize_loudness(samples: np.ndarray) -> np.ndarray:
          "-af", f"loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
         input=samples.astype(np.float32).tobytes(), capture_output=True, check=False,
     )
-    text = proc.stderr.decode(errors="ignore")
     try:
-        m = json.loads(text[text.rfind("{"):])
+        m = _loudnorm_report(proc.stderr)
         af = (
             f"loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
             f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"

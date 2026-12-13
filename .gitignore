@@ -4,3 +4,9 @@ __pycache__/
 data/
 .env
 .pytest_cache/
+
+# Модель відкритої системи ukrainian-tts (завантажується при першому запуску)
+model.pth
+config.yaml
+spk_xvector.ark
+feats_stats.npz

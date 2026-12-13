@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import functools
+import importlib.util
 import io
 import threading
+from pathlib import Path
 
 from .. import audio
 from ..config import env_flag
@@ -16,6 +19,26 @@ VOICES = [
     Voice("Dmytro", "ukrainian_tts", "Дмитро", "male", "низький", ["low", "calm"]),
     Voice("Oleksa", "ukrainian_tts", "Олекса", "male", "рівний", ["clear", "mid"]),
 ]
+
+
+def _import_tts():
+    """Імпорт ukrainian_tts без звернення до інтернету, якщо мовні ресурси вже завантажено.
+
+    Пакет під час імпорту викликає stanza.download("uk"), а той щоразу тягне з GitHub список ресурсів,
+    тож без мережі імпорт падає. Коли ресурси вже лежать локально, просимо stanza не оновлювати список.
+    Перший запуск (ресурсів ще немає) і далі потребує інтернету один раз."""
+    import stanza
+    from stanza.resources.common import DEFAULT_MODEL_DIR
+
+    resources = Path(DEFAULT_MODEL_DIR)
+    original = stanza.download
+    if (resources / "resources.json").exists() and (resources / "uk").is_dir():
+        stanza.download = functools.partial(original, download_json=False)
+    try:
+        from ukrainian_tts.tts import TTS, Stress
+    finally:
+        stanza.download = original
+    return TTS, Stress
 
 
 class UkrainianTTSEngine(Engine):
@@ -42,9 +65,8 @@ class UkrainianTTSEngine(Engine):
     def available(self):
         if not env_flag("READLY_LOCAL_UKRAINIAN_TTS"):
             return False, "Відкриту систему не ввімкнено на сервері (READLY_LOCAL_UKRAINIAN_TTS=1)."
-        try:
-            import ukrainian_tts  # noqa: F401
-        except ImportError:
+        # Лише перевіряємо наявність пакета: сам імпорт важкий і завантажує мовні ресурси
+        if importlib.util.find_spec("ukrainian_tts") is None:
             return False, "Пакет ukrainian-tts не встановлено на сервері."
         return True, ""
 
@@ -53,11 +75,13 @@ class UkrainianTTSEngine(Engine):
 
     def synthesize(self, segment: Segment, voice_id: str, settings: VoiceSettings):
         try:
-            from ukrainian_tts.tts import TTS, Stress
+            TTS, Stress = _import_tts()
         except ImportError as e:
             raise EngineError("Пакет ukrainian-tts не встановлено.") from e
         with self._lock:
             if self._tts is None:
+                # Модель лягає в теку запуску: її config.yaml посилається на feats_stats.npz відносним шляхом,
+                # тож інша тека через cache_folder не працює
                 self._tts = TTS(device="cpu")
             buf = io.BytesIO()
             self._tts.tts(segment.text, voice_id.lower(), Stress.Dictionary.value, buf)
