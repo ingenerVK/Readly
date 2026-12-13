@@ -1,0 +1,57 @@
+:root {
+  --bg: #f6f5f2; --panel: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+  --accent: #1f5fbf; --accent-ink: #fff; --warn: #8a5a00; --warn-bg: #fff4dc; --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17181a; --panel: #212226; --ink: #ececec; --muted: #9a9aa0; --line: #33343a;
+          --accent: #6ea2ff; --accent-ink: #0b1220; --warn: #ffcf70; --warn-bg: #3a2f14; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+header { max-width: 1100px; margin: 0 auto; padding: 24px 20px 4px; }
+h1 { margin: 0; font-size: 28px; }
+.sub { margin: 0; color: var(--muted); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
+#dict-panel { grid-column: 1 / -1; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+h2 { font-size: 17px; margin: 4px 0 12px; }
+h2:not(:first-child) { margin-top: 22px; }
+.row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 10px 0; }
+.grow { flex: 1; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+select, input, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+textarea { width: 100%; resize: vertical; min-height: 220px; }
+button, .button, .file { font: inherit; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--accent); color: var(--accent-ink); text-decoration: none; display: inline-block; }
+.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.file input { display: none; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.segmented button { background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 18px; }
+.segmented button.active { background: var(--accent); color: var(--accent-ink); }
+.voices { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; max-height: 300px; overflow: auto; }
+.voice { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.voice.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.voice .info { flex: 1; }
+.voice .desc, .voice .vid { font-size: 13px; color: var(--muted); }
+.voice button { padding: 5px 10px; font-size: 14px; }
+.sliders { display: flex; flex-direction: column; gap: 14px; }
+.slider { display: flex; flex-direction: column; gap: 2px; }
+.slider .name { display: flex; justify-content: space-between; font-weight: 500; }
+.slider input { width: 100%; padding: 0; }
+.slider .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.slider .why { font-size: 13px; color: var(--muted); }
+.slider.off .name, .slider.off .scale { opacity: .5; }
+.hint, .meta { font-size: 14px; color: var(--muted); margin: 6px 0; }
+.warnings { list-style: none; padding: 0; margin: 6px 0; }
+.warnings li { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 6px 10px; margin: 4px 0; font-size: 14px; }
+.error { color: #c0392b; }
+.progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+#bar { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+#result audio { width: 100%; margin-top: 12px; }
+.help summary { cursor: pointer; color: var(--accent); }
+.help ul { margin: 6px 0; padding-left: 18px; font-size: 14px; }
+code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+.dict { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.dict li { border: 1px solid var(--line); border-radius: 999px; padding: 3px 4px 3px 12px; display: flex; gap: 6px; align-items: center; }
+.dict button { padding: 2px 8px; font-size: 13px; }

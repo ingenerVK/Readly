@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Readly — українська озвучка</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Readly</h1>
+  <p class="sub">Озвучення українського тексту</p>
+</header>
+
+<main>
+  <section class="panel" id="voice-panel">
+    <h2>Голос</h2>
+
+    <div class="row">
+      <div class="segmented" role="radiogroup" aria-label="Стать голосу">
+        <button type="button" data-gender="female" class="active" role="radio" aria-checked="true">Жіночий</button>
+        <button type="button" data-gender="male" role="radio" aria-checked="false">Чоловічий</button>
+      </div>
+    </div>
+
+    <label class="field">Система озвучки
+      <select id="engine"></select>
+    </label>
+    <p class="hint" id="engine-note"></p>
+
+    <div id="voices" class="voices" aria-live="polite"></div>
+
+    <h2>Звучання</h2>
+    <div class="sliders">
+      <label class="slider" data-key="speed">
+        <span class="name">Швидкість <output id="speed-out">1,00×</output></span>
+        <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+        <span class="why"></span>
+      </label>
+      <label class="slider" data-key="timbre">
+        <span class="name">Тембр <output id="timbre-out">50</output></span>
+        <input type="range" id="timbre" min="0" max="100" step="1" value="50">
+        <span class="scale"><span>нижче</span><span>вище</span></span>
+        <span class="why"></span>
+      </label>
+      <label class="slider" data-key="softness">
+        <span class="name">Мʼякість <output id="softness-out">30</output></span>
+        <input type="range" id="softness" min="0" max="100" step="1" value="30">
+        <span class="scale"><span>чітко</span><span>напівшепіт</span></span>
+        <span class="why"></span>
+      </label>
+      <label class="slider" data-key="artistry">
+        <span class="name">Артистичність <output id="artistry-out">30</output></span>
+        <input type="range" id="artistry" min="0" max="100" step="1" value="30">
+        <span class="scale"><span>рівно, як диктор</span><span>емоційно</span></span>
+        <span class="why"></span>
+      </label>
+    </div>
+
+    <div class="row presets">
+      <label class="field grow">Набір налаштувань
+        <select id="preset"><option value="">— обрати —</option></select>
+      </label>
+      <button type="button" id="preset-save" class="secondary">Зберегти поточний</button>
+      <button type="button" id="preset-delete" class="secondary" disabled>Видалити</button>
+    </div>
+  </section>
+
+  <section class="panel" id="text-panel">
+    <h2>Текст</h2>
+    <div class="row">
+      <label class="file secondary">Відкрити TXT або DOCX
+        <input type="file" id="file" accept=".txt,.docx">
+      </label>
+      <details class="help">
+        <summary>Позначки в тексті</summary>
+        <ul>
+          <li><code>[пауза 1.5]</code> пауза в секундах</li>
+          <li><code>[шепіт]…[/шепіт]</code> пошепки</li>
+          <li><code>[емоція радісно]…[/емоція]</code> радісно, сумно, сердито, схвильовано, спокійно, здивовано, урочисто</li>
+          <li><code>[голос ID]…[/голос]</code> фрагмент іншим голосом (ID видно в списку голосів)</li>
+          <li><code>зам+ок</code> «+» перед голосною ставить наголос</li>
+        </ul>
+      </details>
+    </div>
+    <textarea id="text" rows="14" placeholder="Вставте або введіть текст…"></textarea>
+    <p class="meta" id="estimate">0 знаків</p>
+    <ul class="warnings" id="warnings"></ul>
+
+    <div class="row actions">
+      <button type="button" id="preview" class="secondary">Прослухати виділене</button>
+      <button type="button" id="run">Озвучити весь текст</button>
+    </div>
+
+    <div id="job" hidden>
+      <div class="progress"><div id="bar"></div></div>
+      <p class="meta" id="job-status"></p>
+      <button type="button" id="cancel" class="secondary">Скасувати</button>
+      <div id="fallbacks"></div>
+    </div>
+
+    <div id="result" hidden>
+      <audio id="player" controls></audio>
+      <div class="row">
+        <a id="dl-mp3" class="button" download>Завантажити MP3</a>
+        <a id="dl-wav" class="button secondary" download>Завантажити WAV</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="dict-panel">
+    <h2>Мій словник наголосів</h2>
+    <p class="hint">Слово з «+» перед наголошеною голосною, наприклад <code>зам+ок</code>. Діє в усіх наступних текстах.</p>
+    <form class="row" id="dict-form">
+      <input id="dict-word" placeholder="зам+ок" autocomplete="off">
+      <button type="submit" class="secondary">Додати</button>
+    </form>
+    <ul id="dict" class="dict"></ul>
+  </section>
+</main>
+<audio id="sample-player"></audio>
+<script src="app.js"></script>
+</body>
+</html>
